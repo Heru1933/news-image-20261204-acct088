@@ -48,6 +48,13 @@ def run() -> int:
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / IMAGE_NAME
     shutil.copyfile(SOURCE, target)
+    if target.stat().st_size != SOURCE.stat().st_size:
+        print(
+            "copy incomplete: %d bytes written, expected %d"
+            % (target.stat().st_size, SOURCE.stat().st_size),
+            file=sys.stderr,
+        )
+        return 1
     if digest(target) != digest(SOURCE):
         print("copied file does not match entry.png", file=sys.stderr)
         return 1
